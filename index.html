@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Session 7: Future & Feelings Arena</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #1e272e; color: #f5f6fa; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        h1 { color: #0be881; text-transform: uppercase; margin-bottom: 5px; text-align: center; }
+        .subtitle { color: #808e9b; margin-bottom: 20px; font-style: italic; text-align: center; }
+        
+        .nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 20px; }
+        .nav-btn { background: #34495e; color: white; border: none; padding: 12px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.2s; font-size: 15px; }
+        .nav-btn.active, .nav-btn:hover { background: #0be881; color: #1e272e; }
+
+        .card { background: #2f3640; padding: 30px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.4); max-width: 750px; width: 100%; text-align: center; border-top: 5px solid #0be881; }
+        .stats { display: flex; justify-content: space-between; color: #fbc531; font-weight: bold; margin-bottom: 15px; font-size: 18px; }
+        .question { font-size: 24px; font-weight: bold; margin: 20px 0; line-height: 1.4; }
+        
+        .options { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 20px; }
+        .opt-btn { background: #0097e6; color: white; border: none; padding: 14px 24px; border-radius: 8px; font-size: 18px; font-weight: bold; cursor: pointer; transition: 0.2s; box-shadow: 0 4px 0 #0077b6; }
+        .opt-btn:hover { transform: translateY(-2px); background: #00a8ff; }
+        
+        .scramble-zone { min-height: 55px; background: #1e272e; border: 2px dashed #7f8fa6; border-radius: 10px; padding: 12px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 15px; }
+        .word-chip { background: #e1b12c; color: #1e272e; padding: 10px 15px; border-radius: 6px; font-weight: bold; cursor: pointer; user-select: none; font-size: 17px; }
+        .word-chip.used { opacity: 0.3; pointer-events: none; }
+        
+        .feedback { font-size: 20px; font-weight: bold; margin-top: 20px; min-height: 30px; }
+        .ok { color: #4cd137; } .err { color: #e84118; }
+        .action-btn { background: #8c7ae6; color: white; border: none; padding: 12px 25px; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; margin: 10px 5px; }
+    </style>
+</head>
+<body>
+
+    <h1>🚀 Future & Feelings Arena</h1>
+    <div class="subtitle">30 Fast-Learner Challenges | Intermediate 2 - Session 7</div>
+
+    <div class="nav">
+        <button class="nav-btn active" onclick="setMode('adj', this)">1. -ED vs -ING (10)</button>
+        <button class="nav-btn" onclick="setMode('fut', this)">2. WILL vs GOING TO (10)</button>
+        <button class="nav-btn" onclick="setMode('scr', this)">3. Sentence Scramble (10)</button>
+    </div>
+
+    <div class="card">
+        <div class="stats">
+            <span id="progress">Challenge 1 / 10</span>
+            <span id="score">Score: 0</span>
+        </div>
+        <div class="question" id="question-text">Loading...</div>
+        
+        <div id="mc-area" class="options"></div>
+        
+        <div id="scramble-area" style="display:none;">
+            <div class="scramble-zone" id="answer-zone"></div>
+            <div class="options" id="word-bank"></div>
+            <button class="action-btn" onclick="checkScramble()">Check Sentence</button>
+            <button class="action-btn" style="background:#7f8fa6;" onclick="clearScramble()">Reset</button>
+        </div>
+
+        <div class="feedback" id="feedback"></div>
+    </div>
+
+    <script>
+        const data = {
+            adj: [
+                { q: "Cleaning the polluted river all day was ________.", opts: ["exhausted", "exhausting"], ans: "exhausting" },
+                { q: "I am really ________ about the future of our forests.", opts: ["worried", "worrying"], ans: "worried" },
+                { q: "She felt ________ when she forgot her speech.", opts: ["embarrassed", "embarrassing"], ans: "embarrassed" },
+                { q: "Learning about other Colombian cultures is ________.", opts: ["challenged", "challenging"], ans: "challenging" },
+                { q: "My neighbors are ________ because of the loud music.", opts: ["annoyed", "annoying"], ans: "annoyed" },
+                { q: "Finishing our 'Buen Vivir' project was very ________.", opts: ["satisfied", "satisfying"], ans: "satisfying" },
+                { q: "After the 5-hour hike, we were completely ________.", opts: ["exhausted", "exhausting"], ans: "exhausted" },
+                { q: "It is so ________ when people throw trash on the street!", opts: ["annoyed", "annoying"], ans: "annoying" },
+                { q: "Walking up Monserrate is very ________.", opts: ["tired", "tiring"], ans: "tiring" },
+                { q: "Are you ________ with your oral presentation?", opts: ["satisfied", "satisfying"], ans: "satisfied" }
+            ],
+            fut: [
+                { q: "Look at those black clouds! It ________ rain soon.", opts: ["will", "is going to"], ans: "is going to" },
+                { q: "Oh, you dropped your books! I ________ help you.", opts: ["will", "am going to"], ans: "will" },
+                { q: "Mrs. López ________ tell us about sports tomorrow (it's on the schedule).", opts: ["will", "is going to"], ans: "is going to" },
+                { q: "Wait a second! I ________ tell you about that in just one minute.", opts: ["will", "am going to"], ans: "will" },
+                { q: "I promise I ________ recycle more plastic from now on.", opts: ["will", "am going to"], ans: "will" },
+                { q: "We already bought the tickets! We ________ visit Cartagena.", opts: ["will", "are going to"], ans: "are going to" },
+                { q: "I think people ________ live in eco-cities in 2050.", opts: ["will", "are going to"], ans: "will" },
+                { q: "A: The phone is ringing! B: I ________ get it!", opts: ["will", "am going to"], ans: "will" },
+                { q: "She has a plan: she ________ study environmental engineering.", opts: ["will", "is going to"], ans: "is going to" },
+                { q: "Don't be worried! Everything ________ be fine.", opts: ["will", "is going to"], ans: "will" }
+            ],
+            scr: [
+                { ans: "I will tell you in one minute." },
+                { ans: "She is going to study environmental science." },
+                { ans: "We are worried about the local river." },
+                { ans: "This cultural project is very challenging." },
+                { ans: "They are going to plant ten trees." },
+                { ans: "I feel exhausted after the long day." },
+                { ans: "Look at the sky, it is going to rain." },
+                { ans: "I promise I will help my community." },
+                { ans: "Noise pollution is very annoying in Bogotá." },
+                { ans: "Are you going to present your project?" }
+            ]
+        };
+
+        let mode = 'adj', idx = 0, score = 0, userWords = [];
+
+        function setMode(newMode, btn) {
+            mode = newMode; idx = 0; score = 0;
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const fb = document.getElementById('feedback');
+            fb.innerText = "";
+            document.getElementById('score').innerText = `Score: ${score}`;
+            const list = data[mode];
+
+            if (idx >= list.length) {
+                document.getElementById('question-text').innerText = `🏆 Mode Complete! Final Score: ${score} / ${list.length}`;
+                document.getElementById('mc-area').innerHTML = "";
+                document.getElementById('scramble-area').style.display = "none";
+                return;
+            }
+
+            document.getElementById('progress').innerText = `Challenge ${idx + 1} / ${list.length}`;
+            
+            if (mode !== 'scr') {
+                document.getElementById('scramble-area').style.display = "none";
+                document.getElementById('mc-area').style.display = "flex";
+                document.getElementById('question-text').innerText = list[idx].q;
+                const mc = document.getElementById('mc-area');
+                mc.innerHTML = "";
+                list[idx].opts.forEach(opt => {
+                    let b = document.createElement('button');
+                    b.className = 'opt-btn';
+                    b.innerText = opt;
+                    b.onclick = () => checkMC(opt, list[idx].ans);
+                    mc.appendChild(b);
+                });
+            } else {
+                document.getElementById('mc-area').style.display = "none";
+                document.getElementById('scramble-area').style.display = "block";
+                document.getElementById('question-text').innerText = "Build the correct sentence:";
+                userWords = [];
+                document.getElementById('answer-zone').innerHTML = "";
+                const bank = document.getElementById('word-bank');
+                bank.innerHTML = "";
+                let words = list[idx].ans.split(" ").sort(() => Math.random() - 0.5);
+                words.forEach((w, i) => {
+                    let chip = document.createElement('div');
+                    chip.className = 'word-chip';
+                    chip.innerText = w;
+                    chip.onclick = () => {
+                        chip.classList.add('used');
+                        userWords.push(w);
+                        let ansChip = document.createElement('div');
+                        ansChip.className = 'word-chip';
+                        ansChip.style.background = '#0be881';
+                        ansChip.innerText = w;
+                        document.getElementById('answer-zone').appendChild(ansChip);
+                    };
+                    bank.appendChild(chip);
+                });
+            }
+        }
+
+        function checkMC(sel, ans) {
+            const fb = document.getElementById('feedback');
+            if (sel === ans) {
+                score++;
+                fb.innerText = "✅ Correct! Great job!";
+                fb.className = "feedback ok";
+                setTimeout(() => { idx++; loadQuestion(); }, 900);
+            } else {
+                fb.innerText = "❌ Try again! Check the rule.";
+                fb.className = "feedback err";
+            }
+        }
+
+        function clearScramble() { loadQuestion(); }
+
+        function checkScramble() {
+            const fb = document.getElementById('feedback');
+            if (userWords.join(" ") === data.scr[idx].ans) {
+                score++;
+                fb.innerText = "✅ Perfect Syntax!";
+                fb.className = "feedback ok";
+                setTimeout(() => { idx++; loadQuestion(); }, 1000);
+            } else {
+                fb.innerText = "❌ Not quite! Reset and try again.";
+                fb.className = "feedback err";
+            }
+        }
+
+        window.onload = loadQuestion;
+    </script>
+</body>
+</html>
